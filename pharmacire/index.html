@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pharmacie de quartier</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>&#10010; Pharmacie de quartier</h1>
+    <nav id="menu"></nav>
+  </header>
+
+  <main>
+    <p id="msg" class="msg" hidden></p>
+
+    <!-- TABLEAU DE BORD -->
+    <section id="v-accueil" hidden>
+      <h2>Tableau de bord</h2>
+      <div class="stats" id="stats"></div>
+      <p id="inconnues"></p>
+      <div class="carte">
+        <h2>Alertes</h2>
+        <table>
+          <thead><tr><th>Médicament</th><th>Détail</th><th>État</th></tr></thead>
+          <tbody id="alertes"></tbody>
+        </table>
+      </div>
+      <div class="carte" id="retrait" hidden>
+        <form class="grille" data-action="/retirer">
+          <button class="danger">Retirer les lots périmés</button>
+        </form>
+      </div>
+      <p id="coherence" class="msg"></p>
+    </section>
+
+    <!-- MÉDICAMENTS -->
+    <section id="v-medicaments" hidden>
+      <div class="carte">
+        <h2>Ajouter un médicament</h2>
+        <form class="grille" data-action="/medicaments/ajouter">
+          <label>Code<input name="id" type="number" min="1" max="1000000" step="1" required></label>
+          <label>Nom<input name="nom" type="text" maxlength="49" required></label>
+          <label>Catégorie<input name="categorie" type="text" maxlength="49" required></label>
+          <label>Forme<input name="forme" type="text" maxlength="49" required></label>
+          <label>Prix de vente<input name="prix" type="text" inputmode="decimal" required></label>
+          <label>Seuil d'alerte<input name="seuil" type="number" min="0" max="1000000" step="1" required></label>
+          <button>Ajouter</button>
+        </form>
+      </div>
+      <div class="carte">
+        <h2>Liste</h2>
+        <form class="grille" id="f-meds" data-filtre>
+          <label>Nom, code, catégorie ou forme<input name="q" maxlength="49"></label>
+          <button>Rechercher</button>
+        </form>
+        <table>
+          <thead><tr><th>Code</th><th>Nom</th><th>Catégorie</th><th>Forme</th><th>Prix</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="liste"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FICHE D'UN MÉDICAMENT -->
+    <section id="v-fiche" hidden>
+      <div class="carte">
+        <h2 id="titre">Fiche</h2>
+        <form class="grille" id="fiche" data-action="/medicaments/modifier">
+          <input type="hidden" name="id">
+          <label>Nom<input name="nom" type="text" maxlength="49" required></label>
+          <label>Catégorie<input name="categorie" type="text" maxlength="49" required></label>
+          <label>Forme<input name="forme" type="text" maxlength="49" required></label>
+          <label>Prix de vente<input name="prix" type="text" inputmode="decimal" required></label>
+          <label>Seuil d'alerte<input name="seuil" type="number" min="0" max="1000000" step="1" required></label>
+          <button>Modifier</button>
+        </form>
+      </div>
+      <div class="carte">
+        <h2>Lots</h2>
+        <table>
+          <thead><tr><th>Numéro</th><th>Quantité</th><th>Péremption</th><th>Coût d'achat</th><th>État</th></tr></thead>
+          <tbody id="lots"></tbody>
+        </table>
+        <p><a class="lien" href="#/medicaments">&larr; Retour à la liste</a></p>
+      </div>
+    </section>
+
+    <!-- APPROVISIONNEMENT -->
+    <section id="v-appro" hidden>
+      <div class="carte">
+        <h2>Nouvel approvisionnement</h2>
+        <form class="grille" data-action="/appro">
+          <label>Médicament<select name="id" class="choix" required></select></label>
+          <label>Numéro du lot<input name="lot" type="text" maxlength="49" required></label>
+          <label>Date de péremption<input name="date" type="date" required></label>
+          <label>Prix d'achat unitaire<input name="achat" type="text" inputmode="decimal" required></label>
+          <label>Quantité<input name="qte" type="number" min="1" max="1000000" step="1" required></label>
+          <button>Valider</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VENTE -->
+    <section id="v-vente" hidden>
+      <div class="carte">
+        <h2>Nouvelle vente</h2>
+        <form class="grille" data-action="/vente">
+          <label>Médicament<select name="id" class="choix" required></select></label>
+          <label>Quantité<input name="qte" type="number" min="1" max="1000000" step="1" required></label>
+          <button>Valider</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section id="v-historique" hidden>
+      <div class="carte">
+        <h2>Historique des mouvements</h2>
+        <form class="grille" id="f-histo" data-filtre>
+          <label>Type
+            <select name="type">
+              <option value="0">Tous</option><option value="1">Appro</option>
+              <option value="2">Vente</option><option value="3">Retrait</option>
+            </select>
+          </label>
+          <label>Du<input type="date" name="du"></label>
+          <label>Au<input type="date" name="au"></label>
+          <button>Filtrer</button>
+        </form>
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Médicament</th><th>Lot</th><th>Quantité</th><th>Montant</th></tr></thead>
+          <tbody id="mouvements"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RAPPORT DES VENTES -->
+    <section id="v-rapport" hidden>
+      <div class="carte">
+        <h2>Rapport des ventes</h2>
+        <form class="grille" id="f-rapport" data-filtre>
+          <label>Du<input type="date" name="du"></label>
+          <label>Au<input type="date" name="au"></label>
+          <button>Filtrer</button>
+        </form>
+      </div>
+      <div class="stats" id="stats-rapport"></div>
+      <div class="carte">
+        <h2>Top 5 des ventes</h2>
+        <table>
+          <thead><tr><th>Rang</th><th>Médicament</th><th>Unités</th><th>Montant</th></tr></thead>
+          <tbody id="top"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* Le navigateur affiche ; toute la logique et les données sont dans le programme C. */
+    const MESSAGES = ["", "Opération enregistrée.", "Vente enregistrée (détail dans l'historique).",
+      "Saisie invalide.", "Ce code existe déjà.", "Médicament introuvable.", "Stock insuffisant.",
+      "Lot déjà périmé.", "Ce lot existe avec une autre date.", "Quantité maximale dépassée.",
+      "Mémoire insuffisante : aucun changement.", "Suppression impossible : lots ou historique existants.",
+      "ATTENTION : modification non enregistrée sur le disque."];
+    const MENU = [["accueil", "Tableau de bord"], ["medicaments", "Médicaments"], ["appro", "Approvisionnement"],
+      ["vente", "Vente"], ["historique", "Historique"], ["rapport", "Rapport des ventes"]];
+
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s).replace(/[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const badge = (niveau, texte) => `<span class="badge ${niveau === "vert" ? "" : niveau}">${esc(texte)}</span>`;
+    const carte = (titre, valeur) => `<div class="stat"><span>${esc(titre)}</span><strong>${esc(valeur)}</strong></div>`;
+    let jeton = "";
+
+    async function api(chemin, requete = "") {
+      const r = await fetch("/api/" + chemin + requete);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }
+
+    function montrer(texte, erreur) {
+      const m = $("#msg");
+      m.textContent = texte;
+      m.classList.toggle("erreur", erreur);
+      m.hidden = false;
+    }
+
+    /* Valeurs d'un formulaire de filtre -> "?champ=valeur&..." */
+    function requete(form) {
+      const p = new URLSearchParams();
+      new FormData(form).forEach((v, k) => { if (v && !(k === "type" && v === "0")) p.set(k, v); });
+      const s = p.toString();
+      return s ? "?" + s : "";
+    }
+
+    const vues = {
+      async accueil() {
+        const d = await api("accueil");
+        $("#stats").innerHTML = [["Médicaments", d.meds], ["Lots en stock", d.lots], ["En rupture", d.ruptures],
+          ["Lots proches (90 jours)", d.proches], ["Lots périmés", d.perimes], ["Stock au prix d'achat", d.achat],
+          ["Stock au prix de vente", d.vente], ["Marge potentielle", d.marge]].map(([t, v]) => carte(t, v)).join("");
+        $("#inconnues").textContent = d.inconnues
+          ? `${d.inconnues} unité(s) sans prix d'achat, exclues du coût et de la marge.` : "";
+        $("#alertes").innerHTML = d.alertes.map((a) =>
+          `<tr><td>${esc(a.nom)}</td><td>${esc(a.detail)}</td><td>${badge(a.niveau, a.etat)}</td></tr>`).join("")
+          || '<tr><td colspan="3">Aucune alerte.</td></tr>';
+        $("#retrait").hidden = d.perimes === 0;
+        $("#coherence").textContent = `Cohérence stock / historique : ${d.anomalies} anomalie(s).`;
+        $("#coherence").classList.toggle("erreur", d.anomalies > 0);
+      },
+
+      async medicaments() {
+        const liste = await api("medicaments", requete($("#f-meds")));
+        $("#liste").innerHTML = liste.map((m) => {
+          const niveau = m.stock === 0 ? "rouge" : m.stock <= m.seuil ? "orange" : "vert";
+          return `<tr><td>${m.id}</td><td>${esc(m.nom)}</td><td>${esc(m.categorie)}</td><td>${esc(m.forme)}</td>
+            <td>${esc(m.prix)}</td><td>${badge(niveau, m.stock)}</td><td>
+            <a class="lien" href="#/fiche/${m.id}">Ouvrir</a>
+            <form class="grille" data-action="/medicaments/supprimer">
+              <input type="hidden" name="id" value="${m.id}"><button class="danger">Supprimer</button></form></td></tr>`;
+        }).join("") || '<tr><td colspan="7">Aucun médicament.</td></tr>';
+      },
+
+      async fiche(id) {
+        const m = await api("fiche", "?id=" + encodeURIComponent(id || ""));
+        if (!m.ok) { montrer("Médicament introuvable.", true); location.hash = "#/medicaments"; return; }
+        $("#titre").textContent = `Fiche ${m.id} : ${m.nom}`;
+        for (const c of ["id", "nom", "categorie", "forme", "prix", "seuil"]) $("#fiche")[c].value = m[c];
+        $("#lots").innerHTML = m.lots.map((l) => `<tr><td>${esc(l.numero)}</td><td>${l.quantite}</td>
+          <td>${esc(l.peremption)}</td><td>${esc(l.cout)}</td>
+          <td>${badge(l.niveau, l.niveau === "rouge" ? "Périmé" : l.niveau === "orange" ? "Bientôt périmé" : "Valide")}</td></tr>`).join("")
+          || '<tr><td colspan="5">Aucun lot en stock.</td></tr>';
+      },
+
+      async choix() {
+        const liste = await api("medicaments");
+        document.querySelectorAll(".choix").forEach((s) => {
+          const ancien = s.value;
+          s.innerHTML = liste.map((m) => `<option value="${m.id}">${m.id} - ${esc(m.nom)} (stock ${m.stock})</option>`).join("");
+          if (ancien) s.value = ancien;
+        });
+      },
+      appro() { return vues.choix(); },
+      vente() { return vues.choix(); },
+
+      async historique() {
+        const liste = await api("historique", requete($("#f-histo")));
+        $("#mouvements").innerHTML = liste.map((v) => `<tr><td>${esc(v.date)}</td><td>${esc(v.type)}</td>
+          <td>${esc(v.nom)}</td><td>${esc(v.lot)}</td><td>${v.quantite}</td><td>${esc(v.montant)}</td></tr>`).join("")
+          || '<tr><td colspan="6">Aucun mouvement.</td></tr>';
+      },
+
+      async rapport() {
+        const d = await api("rapport", requete($("#f-rapport")));
+        $("#stats-rapport").innerHTML = carte("Chiffre d'affaires", d.ca);
+        $("#top").innerHTML = d.top.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.nom)}</td>
+          <td>${t.unites}</td><td>${esc(t.montant)}</td></tr>`).join("") || '<tr><td colspan="4">Aucune vente.</td></tr>';
+      },
+    };
+
+    /* Navigation : l'adresse (#/vente, #/fiche/3...) choisit la section affichée */
+    async function afficher() {
+      let [vue, arg] = location.hash.replace(/^#\/?/, "").split("/");
+      if (!vues[vue] || vue === "choix") vue = "accueil";
+      document.querySelectorAll("main > section").forEach((s) => { s.hidden = s.id !== "v-" + vue; });
+      const actif = vue === "fiche" ? "medicaments" : vue;
+      $("#menu").innerHTML = MENU.map(([v, t]) =>
+        `<a href="#/${v}"${v === actif ? ' class="actif"' : ""}>${t}</a>`).join("");
+      try {
+        if (!jeton) jeton = (await api("session")).jeton;
+        await vues[vue](arg);
+      } catch (e) {
+        montrer("Impossible de joindre le serveur : lancez le programme C (pharmacie).", true);
+      }
+    }
+
+    /* Envoi d'un formulaire d'écriture au programme C */
+    async function envoyer(form) {
+      const corps = new URLSearchParams(new FormData(form));
+      corps.set("jeton", jeton);
+      try {
+        const r = await fetch(form.dataset.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: corps,
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const { msg } = await r.json();
+        montrer(MESSAGES[msg] || "Erreur.", msg > 2);
+        if (msg === 1 || msg === 2) form.reset();
+        await afficher();
+      } catch (e) {
+        montrer("Impossible de joindre le serveur : lancez le programme C (pharmacie).", true);
+      }
+    }
+
+    document.addEventListener("submit", (e) => {
+      const f = e.target;
+      if (f.hasAttribute("data-filtre")) { e.preventDefault(); afficher(); }
+      else if (f.dataset.action) { e.preventDefault(); envoyer(f); }
+    });
+    window.addEventListener("hashchange", () => { $("#msg").hidden = true; afficher(); });
+    afficher();
+  </script>
+</body>
+</html>
